@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
@@ -11,6 +12,7 @@ import {
   Play,
   RefreshCw,
   Star,
+  X,
 } from 'lucide-react';
 import {
   APP_ROUTES,
@@ -31,11 +33,28 @@ import { useTitleDetails } from '@/hooks/useTitleDetails';
 export function TitleDetailsPage() {
   const { mediaType, id } = useParams<{ mediaType: string; id: string }>();
   const navigate = useNavigate();
-  const { isConfigured, isLoading, error, details, reload } = useTitleDetails(mediaType, id);
-  const [myListNotice, setMyListNotice] = useState(false);
 
-  // Phase 4 connects the verified Video Source Registry; no fake playback button is shown before then.
-  const hasPlayableSource = false;
+  const { isConfigured, isLoading, error, details, reload } =
+    useTitleDetails(mediaType, id);
+
+  const [myListNotice, setMyListNotice] = useState(false);
+  const [isPlayerOpen, setIsPlayerOpen] = useState(false);
+  const [selectedSeason, setSelectedSeason] = useState(1);
+  const [selectedEpisode, setSelectedEpisode] = useState(1);
+
+  const isMovie = details?.mediaType === 'movie';
+  const isTv = details?.mediaType === 'tv';
+
+  const playerUrl =
+    id && WEB_ENV.nexstream.apiKey && details
+      ? isMovie
+        ? `https://api.codespecters.com/embed/movie/${id}?apikey=${WEB_ENV.nexstream.apiKey}`
+        : isTv
+          ? `https://api.codespecters.com/embed/tv/${id}/${selectedSeason}/${selectedEpisode}?apikey=${WEB_ENV.nexstream.apiKey}`
+          : null
+      : null;
+
+  const hasPlayableSource = Boolean(playerUrl);
 
   const handleBack = () => {
     if (window.history.length > 1) {
@@ -106,12 +125,15 @@ export function TitleDetailsPage() {
   const backdropUrl = details.backdropPath
     ? `${WEB_ENV.tmdb.tmdbImageBaseUrl}/w1280${details.backdropPath}`
     : null;
+
   const posterUrl = details.posterPath
     ? `${WEB_ENV.tmdb.tmdbImageBaseUrl}/w500${details.posterPath}`
     : null;
+
   const rating = formatRating(details.voteAverage);
   const runtime = formatRuntime(details.runtimeMinutes);
   const year = extractReleaseYear(details.releaseDate);
+  const seasonCount = Math.max(1, details.numberOfSeasons || 1);
 
   return (
     <div className="pb-12">
@@ -124,6 +146,7 @@ export function TitleDetailsPage() {
             className="absolute inset-0 h-full w-full object-cover opacity-30"
           />
         ) : null}
+
         <div
           aria-hidden="true"
           className="absolute inset-0 bg-gradient-to-t from-[#08080A] via-[#08080A]/80 to-[#08080A]/60"
@@ -152,8 +175,14 @@ export function TitleDetailsPage() {
 
             <div className="space-y-4">
               <div className="flex flex-wrap items-center gap-2">
-                <Badge tone="neutral">{details.mediaType === 'tv' ? 'TV Series' : 'Movie'}</Badge>
-                {details.status ? <Badge tone="subtle">{details.status}</Badge> : null}
+                <Badge tone="neutral">
+                  {isTv ? 'TV Series' : 'Movie'}
+                </Badge>
+
+                {details.status ? (
+                  <Badge tone="subtle">{details.status}</Badge>
+                ) : null}
+
                 {rating ? (
                   <span className="inline-flex items-center gap-1 text-xs font-medium text-[#F4F4F5]">
                     <Star className="h-3.5 w-3.5 fill-[#F59E0B] text-[#F59E0B]" />
@@ -166,8 +195,11 @@ export function TitleDetailsPage() {
                 <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-white">
                   {details.title}
                 </h1>
+
                 {details.tagline ? (
-                  <p className="mt-1.5 text-sm italic text-[#A1A1AA]">{details.tagline}</p>
+                  <p className="mt-1.5 text-sm italic text-[#A1A1AA]">
+                    {details.tagline}
+                  </p>
                 ) : null}
               </div>
 
@@ -184,7 +216,7 @@ export function TitleDetailsPage() {
                   </span>
                 ) : null}
 
-                {details.mediaType === 'tv' && details.numberOfSeasons ? (
+                {isTv && details.numberOfSeasons ? (
                   <span>
                     {details.numberOfSeasons} Season{details.numberOfSeasons > 1 ? 's' : ''}
                     {details.numberOfEpisodes ? ` · ${details.numberOfEpisodes} Episodes` : ''}
@@ -194,9 +226,11 @@ export function TitleDetailsPage() {
                 {details.director ? (
                   <span>
                     <span className="text-[#71717A]">
-                      {details.mediaType === 'tv' ? 'Created by: ' : 'Director: '}
+                      {isTv ? 'Created by: ' : 'Director: '}
                     </span>
-                    <span className="font-medium text-white">{details.director}</span>
+                    <span className="font-medium text-white">
+                      {details.director}
+                    </span>
                   </span>
                 ) : null}
               </div>
@@ -215,11 +249,59 @@ export function TitleDetailsPage() {
                 {details.overview}
               </p>
 
+              {isTv ? (
+                <div className="flex flex-wrap gap-3 pt-2">
+                  <div className="space-y-1.5">
+                    <label htmlFor="season-select" className="text-xs text-[#A1A1AA]">
+                      Season
+                    </label>
+                    <select
+                      id="season-select"
+                      value={selectedSeason}
+                      onChange={(event) => {
+                        setSelectedSeason(Number(event.target.value));
+                        setSelectedEpisode(1);
+                        setIsPlayerOpen(false);
+                      }}
+                      className="rounded-md border border-white/15 bg-[#17171C] px-3 py-2 text-sm text-white"
+                    >
+                      {Array.from({ length: seasonCount }, (_, index) => index + 1).map((season) => (
+                        <option key={season} value={season}>
+                          Season {season}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label htmlFor="episode-select" className="text-xs text-[#A1A1AA]">
+                      Episode
+                    </label>
+                    <input
+                      id="episode-select"
+                      type="number"
+                      min="1"
+                      step="1"
+                      value={selectedEpisode}
+                      onChange={(event) => {
+                        setSelectedEpisode(Math.max(1, Number(event.target.value) || 1));
+                        setIsPlayerOpen(false);
+                      }}
+                      className="w-24 rounded-md border border-white/15 bg-[#17171C] px-3 py-2 text-sm text-white"
+                    />
+                  </div>
+                </div>
+              ) : null}
+
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 {hasPlayableSource ? (
-                  <Button variant="primary" size="lg">
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    onClick={() => setIsPlayerOpen(true)}
+                  >
                     <Play className="h-4 w-4 fill-current" />
-                    Play Movie
+                    {isTv ? 'Watch Episode' : 'Play Movie'}
                   </Button>
                 ) : null}
 
@@ -244,9 +326,40 @@ export function TitleDetailsPage() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-[1440px] space-y-10 px-4 pt-8 sm:px-6 lg:px-10">
-        {!hasPlayableSource ? <WatchOptionsPanel watchProviders={details.watchProviders} /> : null}
+      {isPlayerOpen && playerUrl ? (
+        <div className="mx-auto max-w-[1440px] px-4 pt-8 sm:px-6 lg:px-10">
+          <div className="mb-4 flex items-center justify-between gap-4">
+            <h2 className="text-lg font-semibold text-white">
+              {isTv
+                ? `Now Playing: ${details.title} — S${selectedSeason} E${selectedEpisode}`
+                : `Now Playing: ${details.title}`}
+            </h2>
 
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsPlayerOpen(false)}
+            >
+              <X className="h-4 w-4" />
+              Close Player
+            </Button>
+          </div>
+
+          <div className="relative aspect-video w-full rounded-lg border border-white/10 bg-black">
+            <iframe
+              src={playerUrl}
+              title={`Watch ${details.title}`}
+              className="h-full w-full"
+              allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+              allowFullScreen
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
+          </div>
+        </div>
+      ) : null}
+
+      <div className="mx-auto max-w-[1440px] space-y-10 px-4 pt-8 sm:px-6 lg:px-10">
+        <WatchOptionsPanel watchProviders={details.watchProviders} />
         <CastGrid cast={details.cast} />
       </div>
 

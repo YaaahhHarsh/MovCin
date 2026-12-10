@@ -1,3 +1,4 @@
+
 import type { ApiClientConfig } from '@movcin/api';
 
 /**
@@ -9,6 +10,11 @@ export const WEB_ENV = {
     tmdbImageBaseUrl: import.meta.env.VITE_TMDB_IMAGE_BASE_URL || 'https://image.tmdb.org/t/p',
     tmdbReadAccessToken: import.meta.env.VITE_TMDB_READ_ACCESS_TOKEN || '',
   } satisfies ApiClientConfig,
+
+  nexstream: {
+    apiKey: import.meta.env.VITE_NEXSTREAM_API_KEY || '',
+  },
+
   firebase: {
     apiKey: import.meta.env.VITE_FIREBASE_API_KEY || '',
     authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || '',
