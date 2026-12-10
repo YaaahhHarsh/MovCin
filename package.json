@@ -1,0 +1,23 @@
+{
+  "name": "movcin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MovCin — Premium OTT Movie & TV Streaming Platform (Your Movies. Your World.)",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace=@movcin/web",
+    "build:web": "npm run build --workspace=@movcin/web",
+    "preview:web": "npm run preview --workspace=@movcin/web",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "overrides": {
+    "rollup": "npm:@rollup/wasm-node@^4.40.0"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}

@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build outputs
+dist/
+build/
+.expo/
+web-build/
+
+# Environment variables (never commit real credentials)
+.env
+.env.local
+.env.*.local
+
+# Logs & caches
+*.log
+npm-debug.log*
+.vite/
+.turbo/
+*.tsbuildinfo
+
+# OS files
+.DS_Store
+Thumbs.db
