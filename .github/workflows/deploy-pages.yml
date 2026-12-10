@@ -34,7 +34,7 @@ jobs:
 - name: Build web
   run: npm run build:web
   env:
-    VITE_TMDB_READ_ACCESS_TOKEN: ${{ eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI0NTdiYTU0OGEyNzZlODYwYmZmMjNmMmZkOTk5OThhMSIsIm5iZiI6MTc5NjgwNTM3MC43Niwic3ViIjoiNmIxOTEyZmFjNGQ0YzkxMTNlY2ZhNTY0Iiwic2NvcGVzIjpbImFwaV9yZWFkIl0sInZlcnNpb24iOjF9.HELphTWiEtlGuJjgyHS3tyxkCmdJZeH6DI62ZFd5ReE }}
+    VITE_TMDB_READ_ACCESS_TOKEN: ${{eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiI0NTdiYTU0OGEyNzZlODYwYmZmMjNmMmZkOTk5OThhMSIsIm5iZiI6MTc5NjgwNTM3MC43Niwic3ViIjoiNmIxOTEyZmFjNGQ0YzkxMTNlY2ZhNTY0Iiwic2NvcGVzIjpbImFwaV9yZWFkIl0sInZlcnNpb24iOjF9.HELphTWiEtlGuJjgyHS3tyxkCmdJZeH6DI62ZFd5ReE}}
 
       - name: Prepare SPA fallback
         run: cp apps/web/dist/index.html apps/web/dist/404.html
